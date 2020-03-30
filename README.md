@@ -1,1 +1,12 @@
-# keynet_challenge
+# keynet
+Key-Nets: CHallenge Problems
+
+# Dependencies
+python-3.*
+
+Required 
+
+```python
+pip3 install torch torchvision numpy scipy vipy scikit-learn joblib tqdm xxhash ipython
+```
+
