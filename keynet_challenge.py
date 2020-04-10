@@ -8,6 +8,7 @@ import keynet.mnist
 import keynet.system
 import torch
 
+
 def _qrcode(url):
     qr = qrcode.QRCode(version=None,
                        error_correction=qrcode.constants.ERROR_CORRECT_L,
@@ -42,23 +43,43 @@ def make_challenge_image_1x28x28():
 
 def make_challenge_image_3x224x224():
     _random_seed()
-    img_fg = _qrcode('http://visym.com').mindim(128, interp='nearest').zeropadlike(224, 224).rgb().array()
+    img_fg = _qrcode('bit.ly/2xa7hbl').mindim(128, interp='nearest').zeropadlike(224, 224).rgb().array()
     img_bg = vipy.image.Image(array=vipy.calibration.color_checkerboard(8, 8, 28, 28), colorspace='rgb').array()
     return vipy.image.Image(array=np.uint8(0.6*np.float32(img_fg) + 0.4*np.float32(img_bg)))    
     
 
-def keyed_lenet():
+def save_challenge_lenet():
     _random_seed()    
     net = keynet.mnist.LeNet_AvgPool()
-    (sensor, knet) = keynet.system.StochasticKeynet((1,28,28), net, alpha=1, beta=2.0, do_output_encryption=False)
+    (sensor, knet) = keynet.system.Keynet((1,28,28), net,
+                                          global_geometric='permutation',
+                                          local_photometric='uniform_random_affine', beta=0.1, gamma=100.0, blocksize=4,
+                                          do_output_encryption=False)
     im = make_challenge_image_1x28x28()
-    im_public = sensor.fromimage(im).encrypt().image().mat2gray().greyscale()    
-    return (im, net, im_public, knet.public())
+    im_public = sensor.fromimage(im).encrypt().asimage().mat2gray().greyscale()    
+    knet = knet.public()
+    
+    print(vipy.util.save( (im_public, knet), 'keynet_challenge_lenet.pkl'))
+    print(vipy.util.save( (im, net), 'keynet_challenge_lenet_answers.pkl'))
+    print(im_public.saveas('keynet_challenge_lenet.png'))
+    print(im.rgb().saveas('keynet_challenge_lenet_answer.png'))        
 
-
-def save_challenge_1x28x28():
-    (im, net, im_public, knet) = keyed_lenet()
-    print(vipy.util.save( (im_public, knet), 'keynet_challenge_28x28.pkl'))
-    print(vipy.util.save( (im, net), 'keynet_challenge_28x28_answers.pkl'))
-
-
+    
+def save_challenge_vgg16():
+    _random_seed()        
+    inshape = (3,224,224)
+    net = None
+    (sensor, knet) = keynet.system.Keynet(inshape, net=None, tileshape=(224//8, 224//8), blocksize=224//8,
+                                          global_geometric='hierarchical_permutation', hierarchical_blockshape=(2,2), hierarchical_permute_at_level=(0,1,2,3),
+                                          global_photometric='blockwise_constant_bias',
+                                          local_geometric='givens_orthogonal', alpha=224//8, 
+                                          local_photometric='uniform_random_affine', beta=10.0, gamma=100.0, 
+                                          do_output_encryption=False,
+                                          memoryorder='block')
+    
+    im = make_challenge_image_3x224x224()
+    im_public = sensor.fromimage(im).encrypt().asimage().mat2gray().rgb()
+    print(vipy.util.save( (im_public, knet), 'keynet_challenge_vgg16.pkl'))
+    print(vipy.util.save( (im, net), 'keynet_challenge_vgg16_answers.pkl'))
+    print(im_public.saveas('keynet_challenge_vgg16.png'))
+    print(im.rgb().saveas('keynet_challenge_vgg16_answer.png'))    
