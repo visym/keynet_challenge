@@ -1,5 +1,5 @@
 # keynet
-Key-Nets: CHallenge Problems
+Key-Nets: Challenge Problems
 
 # Dependencies
 python-3.*
