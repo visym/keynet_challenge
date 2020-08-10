@@ -54,17 +54,19 @@ def lenet_challenge():
     net = keynet.mnist.LeNet_AvgPool()
     (sensor, knet) = keynet.system.Keynet((1,28,28), net,
                                           global_geometric='permutation',
-                                          local_photometric='uniform_random_affine', beta=0.1, gamma=100.0, blocksize=4,
+                                          local_photometric='uniform_random_affine', beta=500.0, gamma=500.0, blocksize=4,
                                           do_output_encryption=False)
-    (outfile, imagekey) = sensor.fromimage(im).encrypt().save(outfile='keynet_challenge_lenet.png')
+    (outfile, imagekey) = sensor.fromimage(im).encrypt().save(outfile='keynet_challenge_lenet_10AUG20.png')
     
     im_answer = sensor.load(outfile, imagekey).asimage().lum() 
     print(im_answer.saveas('keynet_challenge_lenet_answer.png'))           
-    print(vipy.util.save( (im, sensor, knet, net, imagekey, im_answer), 'keynet_challenge_lenet_answer.pkl'))
+    print(vipy.util.save( (im, sensor, knet, net, imagekey, im_answer), 'keynet_challenge_lenet_answer_10AUG20.pkl'))
 
-    knet = knet.public()    
-    print(vipy.util.save(knet, 'keynet_challenge_lenet.pkl'))
+    knet = knet.public()
+    ksensor = keynet.system.PublicKeyedSensor((1,28,28))
+    print(vipy.util.save((ksensor, knet), 'keynet_challenge_lenet_10AUG20.pkl'))
     print(outfile)
+
     
 def vgg16_challenge():
     _random_seed()
