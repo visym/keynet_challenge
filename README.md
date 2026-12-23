@@ -1,16 +1,7 @@
-# keynet
-Key-Nets: Challenge Problems
+# Key-Nets: Challenge Problems
 
-# Dependencies
-python-3.*
+Cryptanalysis in 2026 using a frontier AI model from Anthropic [has identified the following attack vectors on the keynet challenge problems](https://github.com/visym/keynet_challenge/keynet_attack.py).  This challenge is now concluded as solved and the challenge code and models have been released.
 
-Required 
-
-```python
-pip3 install torch torchvision numpy scipy vipy scikit-learn joblib tqdm xxhash ipython
-cd $KEYNET
-pip3 install -e .
-```
 
 
 
